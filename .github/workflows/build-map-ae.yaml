@@ -1,0 +1,39 @@
+name: Build Map AE APK (release, debug-signed)
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build WebRelease APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ninja-build
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Submodules
+        run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
+
+      - name: Compile map styles
+        run: bash tools/unix/generate_drules.sh
+
+      - name: Build WebRelease APK
+        working-directory: android
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+        run: |
+          ./gradlew -Parm64 assembleWebRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: map-ae-debugsigned
+          path: android/app/build/outputs/apk/**/OrganicMaps-*.apk
+          retention-days: 30
