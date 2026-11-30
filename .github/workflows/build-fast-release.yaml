@@ -61,126 +61,6 @@ jobs:
                    if (currTag == kCoordinates)
                      ParseLineString(value);
           PATCH_EOF
-          cat > "$RUNNER_TEMP/kml_latin1.patch" <<'PATCH_EOF'
-          diff --git a/libs/kml/serdes.cpp b/libs/kml/serdes.cpp
-          index eb18b30c..eca1ab68 100644
-          --- a/libs/kml/serdes.cpp
-          +++ b/libs/kml/serdes.cpp
-          @@ -1731,6 +1731,46 @@ kml::TrackLayer KmlParser::GetDefaultTrackLayer()
-             return layer;
-           }
-           
-          +bool FixInvalidUtf8(std::string_view in, std::string & out)
-          +{
-          +  std::string res;
-          +  res.reserve(in.size() + 16);
-          +  bool changed = false;
-          +  for (size_t i = 0; i < in.size();)
-          +  {
-          +    auto const c = static_cast<unsigned char>(in[i]);
-          +    size_t len = 1;
-          +    if (c >= 0xF0 && c <= 0xF4)
-          +      len = 4;
-          +    else if (c >= 0xE0)
-          +      len = (c < 0xF0) ? 3 : 0;
-          +    else if (c >= 0xC2 && c < 0xE0)
-          +      len = 2;
-          +    else if (c >= 0x80)
-          +      len = 0;
-          +
-          +    bool ok = len != 0 && i + len <= in.size();
-          +    for (size_t k = 1; ok && k < len; ++k)
-          +      ok = (static_cast<unsigned char>(in[i + k]) & 0xC0) == 0x80;
-          +
-          +    if (ok)
-          +    {
-          +      res.append(in, i, len);
-          +      i += len;
-          +    }
-          +    else
-          +    {
-          +      res += static_cast<char>(0xC0 | (c >> 6));
-          +      res += static_cast<char>(0x80 | (c & 0x3F));
-          +      changed = true;
-          +      ++i;
-          +    }
-          +  }
-          +  if (changed)
-          +    out = std::move(res);
-          +  return changed;
-          +}
-          +
-           DeserializerKml::DeserializerKml(FileData & fileData) : m_fileData(fileData)
-           {
-             m_fileData = {};
-          diff --git a/libs/kml/serdes.hpp b/libs/kml/serdes.hpp
-          index 4895d19e..d08899b8 100644
-          --- a/libs/kml/serdes.hpp
-          +++ b/libs/kml/serdes.hpp
-          @@ -13,6 +13,7 @@
-           
-           #include <optional>
-           #include <string>
-          +#include <string_view>
-           
-           namespace kml
-           {
-          @@ -186,6 +187,10 @@ private:
-             std::string m_trackRouterType;
-           };
-           
-          +// Replaces bytes that are not valid UTF-8 with their Latin-1 code points encoded as UTF-8.
-          +// Returns false if |in| is already valid UTF-8 (|out| is untouched).
-          +bool FixInvalidUtf8(std::string_view in, std::string & out);
-          +
-           class DeserializerKml
-           {
-           public:
-          @@ -200,20 +205,41 @@ public:
-               KmlParser parser(m_fileData);
-               if (!ParseXML(src, parser, true))
-               {
-          -      // Print corrupted KML file for debug and restore purposes.
-                 std::string kmlText;
-                 reader.ReadAsString(kmlText);
-          +
-          +      // Some tools write Latin-1 text under a UTF-8 declaration: retry with such bytes converted.
-          +      std::string fixed;
-          +      if (FixInvalidUtf8(kmlText, fixed))
-          +      {
-          +        m_fileData = {};
-          +        MemReader memReader(fixed);
-          +        NonOwningReaderSource fixedSrc(memReader);
-          +        KmlParser fixedParser(m_fileData);
-          +        if (ParseXML(fixedSrc, fixedParser, true))
-          +        {
-          +          Finish(fixedParser);
-          +          return;
-          +        }
-          +      }
-          +
-          +      // Print corrupted KML file for debug and restore purposes.
-                 if (!kmlText.empty() && kmlText[0] == '<')
-                   LOG(LWARNING, (kmlText));
-                 MYTHROW(DeserializeException, ("Could not parse KML."));
-               }
-           
-          +    Finish(parser);
-          +  }
-          +
-          +private:
-          +  static void Finish(KmlParser & parser)
-          +  {
-               parser.ResolveAreaStyles();
-               if (auto const count = parser.GetDroppedCompilationsCount(); count > 0)
-                 LOG(LWARNING, ("Ignored", count, "unsupported collections in a KML file"));
-             }
-           
-          -private:
-             FileData & m_fileData;
-           };
-           }  // namespace kml
-          PATCH_EOF
           cat > "$RUNNER_TEMP/kmz_name.patch" <<'PATCH_EOF'
           diff --git a/libs/map/bookmark_helpers.cpp b/libs/map/bookmark_helpers.cpp
           index 388c2c2..c9a828f 100644
@@ -516,8 +396,6 @@ jobs:
         run: |
           git apply --check "$RUNNER_TEMP/kml_robust.patch"
           git apply "$RUNNER_TEMP/kml_robust.patch"
-          git apply --check "$RUNNER_TEMP/kml_latin1.patch"
-          git apply "$RUNNER_TEMP/kml_latin1.patch"
           git apply --check "$RUNNER_TEMP/kmz_name.patch"
           git apply "$RUNNER_TEMP/kmz_name.patch"
           git apply --check "$RUNNER_TEMP/map_labels_white.patch"
