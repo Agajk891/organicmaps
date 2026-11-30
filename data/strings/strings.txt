@@ -3484,7 +3484,8 @@ en = Y (east, m)
 [vn2000_show]
 comment = Search tab button that shows the entered VN-2000 point on the map
 tags = android-app
-en = Hiển thị trên map
+en = Show on map
+vi = Hiển thị trên map
 
 [bookmark_list_pin]
 comment = Button on a bookmark list row that pins the list to the top

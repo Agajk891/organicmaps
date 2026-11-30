@@ -537,7 +537,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       mNestedScrollingSyncedHasQuery = null;
       mNestedScrollingSyncedActiveTab = null;
     }
-    UiUtils.showIf(true, mTabLayout);
+    UiUtils.show(mTabLayout);
 
     final ViewPager pager = mPager;
     final TabAdapter tabAdapter = new TabAdapter(getChildFragmentManager(), pager, mTabLayout, historyEnabled);
@@ -722,6 +722,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
 
   private void stopSearch()
   {
+    mOpenFirstResult = false;
     mSearchDebounceHandler.removeCallbacks(mDebouncedRunSearch);
     SearchEngine.INSTANCE.cancel();
     updateSearchView();
