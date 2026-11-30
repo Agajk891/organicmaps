@@ -61,6 +61,12 @@ UNIT_TEST(Area_KmlLatin1Name)
 
   std::string out;
   TEST(!kml::FixInvalidUtf8("H\xc3\xa0ng", out), ());
+  TEST(!kml::FixInvalidUtf8("\xf0\x9f\x98\x80", out), ());  // Valid 4-byte emoji stays as is.
+
+  TEST(kml::FixInvalidUtf8("a\xc3", out), ());  // Truncated sequence at the end.
+  TEST_EQUAL(out, "a\xc3\x83", ());
+  TEST(kml::FixInvalidUtf8("\xc0\x80", out), ());  // Overlong: every byte is converted on its own.
+  TEST_EQUAL(out, "\xc3\x80\xc2\x80", ());
 }
 
 UNIT_TEST(Area_NormalizeShellAndHoles)

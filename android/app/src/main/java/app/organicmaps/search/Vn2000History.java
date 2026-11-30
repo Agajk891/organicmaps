@@ -59,13 +59,15 @@ final class Vn2000History
       final JSONArray array = new JSONArray(prefs(context).getString(KEY, "[]"));
       for (int i = 0; i < array.length(); i++)
       {
-        final JSONObject o = array.getJSONObject(i);
-        res.add(new Entry(o.optString("name"), o.getString("province"), o.getString("x"), o.getString("y")));
+        final JSONObject o = array.optJSONObject(i);
+        if (o == null || !o.has("province") || !o.has("x") || !o.has("y"))
+          continue;
+        res.add(new Entry(o.optString("name"), o.optString("province"), o.optString("x"), o.optString("y")));
       }
     }
     catch (JSONException ignored)
     {
-      // A broken value only loses the history.
+      // An unreadable value only loses the history.
     }
     return res;
   }
