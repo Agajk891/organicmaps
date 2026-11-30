@@ -996,9 +996,27 @@ void Framework::FillApiMarkInfo(ApiMarkPoint const & api, place_page::Info & inf
   info.SetApiUrl(GenerateApiBackUrl(api));
 }
 
+namespace
+{
+void SetNamedPinTitles(place_page::Info & info, m2::PointD const & mercator, std::string const & name,
+                       std::string const & subtitle)
+{
+  if (subtitle.empty())
+    info.SetCustomNameWithCoordinates(mercator, name);
+  else
+    info.SetCustomNames(name, subtitle);
+}
+}  // namespace
+
 void Framework::FillSearchResultInfo(SearchMarkPoint const & smp, place_page::Info & info) const
 {
-  if (smp.GetFeatureID().IsValid())
+  if (!m_namedPinName.empty() && !smp.GetFeatureID().IsValid() &&
+      smp.GetPivot().EqualDxDy(m_namedPinPoint, kMwmPointAccuracy))
+  {
+    GetSelectionProcessor().FillNotMatchedPlaceInfo(info, smp.GetPivot(), m_namedPinName);
+    SetNamedPinTitles(info, smp.GetPivot(), m_namedPinName, m_namedPinSubtitle);
+  }
+  else if (smp.GetFeatureID().IsValid())
     GetSelectionProcessor().FillFeatureInfo(smp.GetFeatureID(), info);
   else
     GetSelectionProcessor().FillPointInfo(info, smp.GetPivot(), smp.GetMatchedName());
@@ -1610,7 +1628,8 @@ search::DisplayedCategories const & Framework::GetDisplayedCategories()
   return *m_displayedCategories;
 }
 
-void Framework::SelectSearchResult(search::Result const & result, bool animation, std::string const & customName)
+void Framework::SelectSearchResult(search::Result const & result, bool animation, std::string const & customName,
+                                   std::string const & customSubtitle)
 {
   using namespace search;
   place_page::BuildInfo info;
@@ -1652,7 +1671,12 @@ void Framework::SelectSearchResult(search::Result const & result, bool animation
   if (result.GetResultType() == Result::Type::Postcode)
     m_currentPlacePageInfo->SetCustomNames(result.GetString(), m_stringsBundle.GetString("postal_code"));
   else if (result.GetResultType() == Result::Type::LatLon && !customName.empty())
-    m_currentPlacePageInfo->SetCustomNameWithCoordinates(info.m_mercator, customName);
+  {
+    SetNamedPinTitles(*m_currentPlacePageInfo, info.m_mercator, customName, customSubtitle);
+    m_namedPinPoint = info.m_mercator;
+    m_namedPinName = customName;
+    m_namedPinSubtitle = customSubtitle;
+  }
 
   if (m_drapeEngine)
   {
