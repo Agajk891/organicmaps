@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <ranges>
 
 namespace
@@ -437,6 +438,9 @@ std::string GenerateValidAndUniqueTrashedFilePath(std::string const & fileName)
 
 std::string const kDefaultBookmarksFileName = "Bookmarks";
 
+// Imported file path -> name of the original file (used as the category name on import).
+static std::map<std::string, std::string> g_importCategoryNames;
+
 // Populate empty category & track names based on file name: assign file name to category name,
 // if there is only one unnamed track - assign file name to it, otherwise add numbers 1, 2, 3...
 // to file name to build names for all unnamed tracks
@@ -444,7 +448,9 @@ void FillEmptyNames(std::unique_ptr<kml::FileData> & kmlData, std::string const 
 {
   auto const name = base::GetNameFromFullPathWithoutExt(file);
 
-  if (kmlData->m_categoryData.m_name.empty())
+  if (auto const it = g_importCategoryNames.find(file); it != g_importCategoryNames.end())
+    kmlData->m_categoryData.m_name[kml::kDefaultLang] = it->second;
+  else if (kmlData->m_categoryData.m_name.empty())
     kmlData->m_categoryData.m_name[kml::kDefaultLang] = name;
 
   if (kmlData->m_tracksData.empty())
@@ -504,11 +510,22 @@ static std::vector<std::string> GetFilePathsToLoadFromKmz(std::string const & fi
     files.erase(std::remove_if(files.begin(), files.end(),
                                [](auto const & file) { return GetLowercaseFileExt(file.first) != kKmlExtension; }),
                 files.end());
+    // Name the extracted KML after the KMZ file itself, so that the imported bookmarks
+    // keep the same name the user sees in the file manager (instead of "doc.kml" etc.).
+    std::string kmzName = base::FileNameFromFullPath(filePath);
+    base::GetNameWithoutExt(kmzName);
     for (auto const & [kmlFileInZip, size] : files)
     {
-      auto const name = base::FileNameFromFullPath(kmlFileInZip);
-      auto fileSavePath = GenerateValidAndUniqueFilePath(kmlFileInZip, FileType::Kml);
+      std::string fileName = kmzName;
+      if (files.size() > 1)
+      {
+        std::string innerName = base::FileNameFromFullPath(kmlFileInZip);
+        base::GetNameWithoutExt(innerName);
+        fileName += "_" + innerName;
+      }
+      auto fileSavePath = GenerateValidAndUniqueFilePath(fileName, FileType::Kml);
       ZipFileReader::UnzipFile(filePath, kmlFileInZip, fileSavePath);
+      g_importCategoryNames[fileSavePath] = fileName;
       kmlFilePaths.push_back(std::move(fileSavePath));
     }
   }
@@ -538,6 +555,7 @@ static std::vector<std::string> GetFilePathsToLoadByType(std::string const & fil
   auto fileSavePath = GenerateValidAndUniqueFilePath(base::FileNameFromFullPath(filePath), fileType);
   if (!base::CopyFileX(filePath, fileSavePath))
     return {};
+  g_importCategoryNames[fileSavePath] = base::GetNameFromFullPathWithoutExt(filePath);
   return {std::move(fileSavePath)};
 }
 
