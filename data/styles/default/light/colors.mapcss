@@ -164,30 +164,30 @@
 
 /* 6.LABELS COLORS */
 /* 6.1 Main labels */
-@label_dark: #222222;
-@label_medium: #333333;
-@label_light: #444444;
-@label_halo_medium: #EDEBDB;
-@label_halo_light: #FFFFFF;
+@label_dark: #FFFFFF;
+@label_medium: #FFFFFF;
+@label_light: #FFFFFF;
+@label_halo_medium: #000000;
+@label_halo_light: #000000;
 
 /* 6.2 Natural labels */
 
-@water_label: #4499Bb;
-@water_label_halo: #FFFFFF;
-@park_label: #3A7921;
-@halo_park_label: #FFFFFF;
+@water_label: #FFFFFF;
+@water_label_halo: #000000;
+@park_label: #FFFFFF;
+@halo_park_label: #000000;
 
 /* 6.3 Place labels */
 
-@city_label: #666666;
-@country_label: #8C8C8C;
-@state_label: #8C8C8C;
-@district_label: #7F7F7F;
-@housenumber: #65655E;
-@building_label: #61615A;
-@poi_label: #444444;
-@subway_label: #333333;
-@indigenous_label: #6A512F;
+@city_label: #FFFFFF;
+@country_label: #FFFFFF;
+@state_label: #FFFFFF;
+@district_label: #FFFFFF;
+@housenumber: #FFFFFF;
+@building_label: #FFFFFF;
+@poi_label: #FFFFFF;
+@subway_label: #FFFFFF;
+@indigenous_label: #FFFFFF;
 
 /* 6.4 Road labels */
 
