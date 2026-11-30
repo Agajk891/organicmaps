@@ -14,17 +14,18 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import app.organicmaps.R;
 import app.organicmaps.sdk.util.StringUtils;
-import java.util.Locale;
 
 /**
  * VN2000 tab of the search sheet: a province or city and an X/Y pair in VN-2000 metres.
- * "Show on map" searches the query "VN2000 <province> <X> <Y>", which the core parses into a pin.
+ * "Hiển thị trên map" saves the point to the history, then searches the query "VN2000 <province> <X> <Y>",
+ * which the core parses into a pin; the search sheet opens that pin directly.
  */
 public class SearchVn2000Fragment extends Fragment
 {
   // VN-2000 coordinates are positive decimals.
   private static final String NUMBER_PATTERN = "\\d+(\\.\\d+)?";
 
+  private EditText mName;
   private Spinner mProvince;
   private EditText mX;
   private EditText mY;
@@ -42,6 +43,7 @@ public class SearchVn2000Fragment extends Fragment
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState)
   {
     super.onViewCreated(view, savedInstanceState);
+    mName = view.findViewById(R.id.vn2000_name);
     mProvince = view.findViewById(R.id.vn2000_province);
     mX = view.findViewById(R.id.vn2000_x);
     mY = view.findViewById(R.id.vn2000_y);
@@ -86,9 +88,9 @@ public class SearchVn2000Fragment extends Fragment
     if (x == null || y == null || province == null)
       return;
 
-    final String query = String.format(Locale.US, "VN2000 %s %s %s", province, x, y);
     final Fragment parent = getParentFragment();
     if (parent instanceof SearchFragment)
-      ((SearchFragment) parent).setQuery(query, false);
+      ((SearchFragment) parent)
+          .showVn2000OnMap(new Vn2000History.Entry(mName.getText().toString().trim(), province.toString(), x, y));
   }
 }

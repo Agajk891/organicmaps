@@ -1,5 +1,6 @@
 package app.organicmaps.bookmarks;
 
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
@@ -18,6 +19,7 @@ import androidx.annotation.PluralsRes;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
@@ -124,7 +126,7 @@ public class Holders
   public static class HeaderViewHolder extends RecyclerView.ViewHolder implements DividerBehavior
   {
     @NonNull
-    private final TextView mButton;
+    private final ImageView mButton;
     @NonNull
     private final TextView mText;
     @NonNull
@@ -151,14 +153,17 @@ public class Holders
     }
 
     @NonNull
-    public TextView getButton()
+    public ImageView getButton()
     {
       return mButton;
     }
 
     void setAction(@NonNull HeaderAction action, final boolean showAll)
     {
-      mButton.setText(showAll ? R.string.bookmark_lists_show_all : R.string.bookmark_lists_hide_all);
+      // An eye shows the current state, like the row eyes: crossed out when every list is hidden.
+      mButton.setSelected(!showAll);
+      mButton.setContentDescription(
+          mButton.getContext().getString(showAll ? R.string.bookmark_lists_show_all : R.string.bookmark_lists_hide_all));
       mButton.setOnClickListener(new ToggleShowAllClickListener(action, showAll));
     }
 
@@ -214,6 +219,10 @@ public class Holders
     private final ImageView mMoreButton;
     @NonNull
     private final ImageView mPin;
+    @Nullable
+    private final ColorStateList mPinDefaultTint;
+
+    private static final int PINNED_STAR_COLOR = 0xFFFFC107;
 
     public CategoryViewHolder(@NonNull View root)
     {
@@ -223,11 +232,13 @@ public class Holders
       mVisibilityMarker = root.findViewById(R.id.eye);
       mMoreButton = root.findViewById(R.id.more);
       mPin = root.findViewById(R.id.pin);
+      mPinDefaultTint = ImageViewCompat.getImageTintList(mPin);
     }
 
     void setPinned(boolean pinned)
     {
       mPin.setImageResource(pinned ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
+      ImageViewCompat.setImageTintList(mPin, pinned ? ColorStateList.valueOf(PINNED_STAR_COLOR) : mPinDefaultTint);
       mPin.setContentDescription(mPin.getContext().getString(pinned ? R.string.bookmark_list_unpin
                                                                     : R.string.bookmark_list_pin));
     }

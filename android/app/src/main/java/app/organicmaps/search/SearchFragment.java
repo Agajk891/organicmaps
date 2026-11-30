@@ -101,6 +101,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
 
   @Nullable
   private TabAdapter mTabAdapter;
+  // Set by showVn2000OnMap(): the first result of the next search is opened without a tap.
+  private boolean mOpenFirstResult;
   private ViewPager mPager;
   private TabLayout mTabLayout;
   @Nullable
@@ -535,8 +537,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       mNestedScrollingSyncedHasQuery = null;
       mNestedScrollingSyncedActiveTab = null;
     }
-    // Only the VN2000 tab is left, so the tab bar stays hidden.
-    UiUtils.showIf(false, mTabLayout);
+    UiUtils.showIf(true, mTabLayout);
 
     final ViewPager pager = mPager;
     final TabAdapter tabAdapter = new TabAdapter(getChildFragmentManager(), pager, mTabLayout, historyEnabled);
@@ -639,6 +640,15 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   void setQuery(String text, boolean isCategory)
   {
     mToolbarController.setQuery(text, isCategory);
+  }
+
+  /** Saves the VN2000 point to the history and opens its pin on the map as soon as the search returns it. */
+  void showVn2000OnMap(@NonNull Vn2000History.Entry entry)
+  {
+    Vn2000History.add(requireContext(), entry);
+    mSearchViewModel.notifyHistoryChanged();
+    mOpenFirstResult = true;
+    setQuery(entry.toQuery(), false);
   }
 
   private boolean tryRecognizeHiddenCommand(@NonNull String query)
@@ -781,11 +791,17 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       return;
 
     refreshSearchResults(results);
+    if (mOpenFirstResult && results.length > 0)
+    {
+      mOpenFirstResult = false;
+      showSingleResultOnMap(results[0], 0);
+    }
   }
 
   @Override
   public void onResultsEnd(long timestamp)
   {
+    mOpenFirstResult = false;
     onSearchEnd();
   }
 
