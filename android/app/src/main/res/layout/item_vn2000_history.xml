@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="?selectableItemBackground"
+  android:gravity="center_vertical"
+  android:minHeight="@dimen/height_block_base"
+  android:orientation="horizontal"
+  android:paddingStart="@dimen/margin_base"
+  android:paddingEnd="@dimen/margin_half">
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/margin_half"
+    android:paddingBottom="@dimen/margin_half">
+
+    <TextView
+      android:id="@+id/title"
+      style="?fontBody1"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1" />
+
+    <TextView
+      android:id="@+id/subtitle"
+      style="?fontBody2"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="?android:textColorSecondary" />
+  </LinearLayout>
+
+  <ImageView
+    android:id="@+id/delete"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="?selectableItemBackground"
+    android:contentDescription="@string/delete"
+    android:minWidth="@dimen/height_block_base"
+    android:minHeight="@dimen/height_block_base"
+    android:padding="@dimen/margin_half"
+    android:scaleType="center"
+    app:srcCompat="@drawable/ic_close"
+    app:tint="?android:textColorSecondary" />
+</LinearLayout>

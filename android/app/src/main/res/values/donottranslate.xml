@@ -80,6 +80,11 @@
   <string name="vk" translatable="false">VK</string>
 
 
+  <string name="vn2000_name" translatable="false">Tên điểm</string>
+  <string name="vn2000_history_tab" translatable="false">Lịch sử</string>
+  <string name="vn2000_history_empty_title" translatable="false">Chưa có điểm nào</string>
+  <string name="vn2000_history_empty_text" translatable="false">Các điểm VN2000 đã nhập sẽ được lưu ở đây.</string>
+
   <!-- VN-2000 provinces and cities, in the order of the official table (see libs/platform/vn2000_utils.cpp) -->
   <string-array name="vn2000_provinces" translatable="false">
     <item>An Giang</item>

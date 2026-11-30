@@ -35,6 +35,19 @@ class TabAdapter extends FragmentPagerAdapter
       {
         return SearchVn2000Fragment.class;
       }
+    },
+    VN2000_HISTORY {
+      @Override
+      public int getTitleRes()
+      {
+        return R.string.vn2000_history_tab;
+      }
+
+      @Override
+      public Class<? extends Fragment> getFragmentClass()
+      {
+        return SearchVn2000HistoryFragment.class;
+      }
     };
 
     public abstract int getTitleRes();

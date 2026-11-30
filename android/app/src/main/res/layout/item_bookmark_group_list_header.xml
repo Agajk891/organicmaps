@@ -21,25 +21,22 @@
     app:layout_constraintTop_toTopOf="parent"
     app:layout_constraintWidth_min="@dimen/margin_quadruple"
     tools:text="@string/categories" />
-  <TextView
+  <ImageView
     android:id="@+id/button"
-    style="?fontSubtitle2"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="?selectableItemBackground"
-    android:ellipsize="end"
-    android:gravity="center_vertical"
+    android:contentDescription="@string/bookmark_lists_hide_all"
+    android:minWidth="@dimen/height_block_base"
     android:minHeight="@dimen/height_block_base"
-    android:paddingStart="@dimen/margin_half"
-    android:paddingEnd="@dimen/margin_half"
-    android:singleLine="true"
-    android:text="@string/bookmark_lists_hide_all"
-    android:textColor="?colorAccent"
-    app:layout_constrainedWidth="true"
+    android:padding="@dimen/margin_half"
+    android:scaleType="center"
     app:layout_constraintBottom_toBottomOf="parent"
     app:layout_constraintEnd_toStartOf="@id/sort"
     app:layout_constraintStart_toEndOf="@id/text_message"
-    app:layout_constraintTop_toTopOf="parent" />
+    app:layout_constraintTop_toTopOf="parent"
+    app:srcCompat="@drawable/visibility_selector"
+    app:tint="?colorAccent" />
   <ImageView
     android:id="@+id/sort"
     android:layout_width="wrap_content"
