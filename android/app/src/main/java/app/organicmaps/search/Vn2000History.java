@@ -39,6 +39,20 @@ final class Vn2000History
       return String.format(Locale.US, "VN2000 %s %s %s", province, x, y);
     }
 
+    /** Title of the pin's place page: the point name, or the province when there is none. */
+    @NonNull
+    String pinTitle()
+    {
+      return name.isEmpty() ? province : name;
+    }
+
+    @NonNull
+    String pinSubtitle()
+    {
+      final String coords = "X " + x + "  Y " + y;
+      return name.isEmpty() ? coords : province + " · " + coords;
+    }
+
     boolean samePoint(@NonNull Entry other)
     {
       return province.equals(other.province) && x.equals(other.x) && y.equals(other.y);

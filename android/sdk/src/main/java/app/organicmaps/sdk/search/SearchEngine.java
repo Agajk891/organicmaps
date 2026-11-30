@@ -292,12 +292,13 @@ public enum SearchEngine implements SearchListener, MapSearchListener,
   }
 
   /**
-   * Like {@link #selectResult(int)}, but a non-empty name titles the place page of a coordinate result.
+   * Like {@link #selectResult(int)}, but a non-empty name titles the place page of a coordinate result;
+   * a non-empty subtitle replaces its coordinates.
    */
   @MainThread
-  public void selectResult(int index, @NonNull String name)
+  public void selectResult(int index, @NonNull String name, @NonNull String subtitle)
   {
-    nativeSelectNamedResult(index, name);
+    nativeSelectNamedResult(index, name, subtitle);
   }
 
   /**
@@ -363,7 +364,7 @@ public enum SearchEngine implements SearchListener, MapSearchListener,
 
   private static native void nativeSelectResult(int index);
 
-  private static native void nativeSelectNamedResult(int index, String name);
+  private static native void nativeSelectNamedResult(int index, String name, String subtitle);
 
   private static native void nativeUpdateViewportWithLastResults();
 

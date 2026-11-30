@@ -398,6 +398,11 @@ public:
 private:
   std::optional<place_page::Info> m_currentPlacePageInfo;
 
+  // The last named coordinate pin (see SelectSearchResult).
+  m2::PointD m_namedPinPoint;
+  std::string m_namedPinName;
+  std::string m_namedPinSubtitle;
+
   void OnTapEvent(place_page::BuildInfo const & buildInfo);
   place_page::Info BuildPlacePageInfo(place_page::BuildInfo const & buildInfo);
   place_page::Info BuildPlacePageInfoImpl(place_page::BuildInfo const & buildInfo);
@@ -530,8 +535,10 @@ private:
 public:
   // Stops location follow, opens the result's place page and centers the viewport
   // without cancelling searches or clearing their marks.
-  // A non-empty |customName| titles the place page of a coordinate result (the coordinates become the subtitle).
-  void SelectSearchResult(search::Result const & res, bool animation, std::string const & customName = {});
+  // A non-empty |customName| titles the place page of a coordinate result. |customSubtitle| replaces the
+  // coordinates in the subtitle. The pin keeps both when it is tapped again.
+  void SelectSearchResult(search::Result const & res, bool animation, std::string const & customName = {},
+                          std::string const & customSubtitle = {});
 
   // Highlights a public-transport route line on the map, using the current place page's feature
   // to locate the relation. The current place page (stop) remains open.
