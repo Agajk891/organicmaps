@@ -703,7 +703,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       // once, instead of repeating it as its own subtitle.
       final String subtitle = result.description == null ? "" : result.description.localizedFeatureType;
       controller.onPoiSelected(
-          MapObject.createMapObject(MapObject.SEARCH, result.name, subtitle, result.lat, result.lon));
+          MapObject.createMapObject(MapObject.SEARCH, pinName.isEmpty() ? result.name : pinName, subtitle, result.lat,
+                                    result.lon));
       // Only a route build refits the viewport, and it needs both endpoints.
       if (controller.getStartPoint() == null || controller.getEndPoint() == null)
         Framework.nativeSetViewportCenter(result.lat, result.lon, PICKED_POINT_ZOOM);
@@ -734,6 +735,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   private void stopSearch()
   {
     mOpenFirstResult = false;
+    mOpenFirstResultName = "";
     mSearchDebounceHandler.removeCallbacks(mDebouncedRunSearch);
     SearchEngine.INSTANCE.cancel();
     updateSearchView();
@@ -815,6 +817,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   public void onResultsEnd(long timestamp)
   {
     mOpenFirstResult = false;
+    mOpenFirstResultName = "";
     onSearchEnd();
   }
 
