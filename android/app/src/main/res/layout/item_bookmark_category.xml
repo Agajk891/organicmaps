@@ -18,7 +18,8 @@
     <TextView
       android:id="@+id/name"
       style="@style/BookmarkListRow.Title"
-      android:ellipsize="middle"
+      android:ellipsize="none"
+      android:singleLine="false"
       tools:text="Bookmark name looooooooooooooooooongasdasdasd" />
 
     <TextView
@@ -26,6 +27,13 @@
       style="@style/BookmarkListRow.Subtitle"
       tools:text="42000000" />
   </LinearLayout>
+
+  <ImageView
+    android:id="@+id/pin"
+    style="@style/BookmarkListRow.TrailingIcon"
+    android:contentDescription="@string/bookmark_list_pin"
+    app:srcCompat="@drawable/ic_star_outline"
+    app:tint="?accentColorSelector" />
 
   <ImageView
     android:id="@+id/more"
