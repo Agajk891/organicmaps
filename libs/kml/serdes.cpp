@@ -939,9 +939,11 @@ bool KmlParser::MakeValid()
       size_t const pointsSize = m_geometry.m_lines[lineIdx].size();
       if (pointsSize + (skipSet ? skipSet->size() : 0) != timestamps.size())
       {
-        MYTHROW(kml::DeserializerKml::DeserializeException,
-                ("Timestamps size", timestamps.size(), "mismatch with the points size:", pointsSize,
-                 "for the track:", lineIdx));
+        // Be tolerant like Google Earth: drop the broken timestamps but keep the geometry.
+        LOG(LWARNING, ("Timestamps size", timestamps.size(), "mismatch with the points size:", pointsSize,
+                       "for the track:", lineIdx, "- ignoring timestamps"));
+        timestamps.clear();
+        continue;
       }
 
       if (skipSet)
@@ -1582,7 +1584,7 @@ void KmlParser::CharData(std::string & value)
         if (currTag == kCoordinates)
           SetOrigin(value);
       }
-      else if (prevTag == "LineString")
+      else if (prevTag == "LineString" || prevTag == "LinearRing")
       {
         if (currTag == kCoordinates)
           ParseLineString(value);
@@ -1652,7 +1654,7 @@ void KmlParser::CharData(std::string & value)
         if (currTag == kCoordinates)
           SetOrigin(value);
       }
-      else if (prevTag == "LineString")
+      else if (prevTag == "LineString" || prevTag == "LinearRing")
       {
         if (currTag == kCoordinates)
           ParseLineString(value);
