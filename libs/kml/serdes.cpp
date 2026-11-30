@@ -1733,6 +1733,46 @@ kml::TrackLayer KmlParser::GetDefaultTrackLayer()
   return layer;
 }
 
+bool FixInvalidUtf8(std::string_view in, std::string & out)
+{
+  std::string res;
+  res.reserve(in.size() + 16);
+  bool changed = false;
+  for (size_t i = 0; i < in.size();)
+  {
+    auto const c = static_cast<unsigned char>(in[i]);
+    size_t len = 1;
+    if (c >= 0xF0 && c <= 0xF4)
+      len = 4;
+    else if (c >= 0xE0)
+      len = (c < 0xF0) ? 3 : 0;
+    else if (c >= 0xC2 && c < 0xE0)
+      len = 2;
+    else if (c >= 0x80)
+      len = 0;
+
+    bool ok = len != 0 && i + len <= in.size();
+    for (size_t k = 1; ok && k < len; ++k)
+      ok = (static_cast<unsigned char>(in[i + k]) & 0xC0) == 0x80;
+
+    if (ok)
+    {
+      res.append(in, i, len);
+      i += len;
+    }
+    else
+    {
+      res += static_cast<char>(0xC0 | (c >> 6));
+      res += static_cast<char>(0x80 | (c & 0x3F));
+      changed = true;
+      ++i;
+    }
+  }
+  if (changed)
+    out = std::move(res);
+  return changed;
+}
+
 DeserializerKml::DeserializerKml(FileData & fileData) : m_fileData(fileData)
 {
   m_fileData = {};

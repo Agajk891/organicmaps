@@ -13,6 +13,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace kml
 {
@@ -186,6 +187,10 @@ private:
   std::string m_trackRouterType;
 };
 
+// Replaces bytes that are not valid UTF-8 with their Latin-1 code points encoded as UTF-8.
+// Returns false if |in| is already valid UTF-8 (|out| is untouched).
+bool FixInvalidUtf8(std::string_view in, std::string & out);
+
 class DeserializerKml
 {
 public:
@@ -200,20 +205,41 @@ public:
     KmlParser parser(m_fileData);
     if (!ParseXML(src, parser, true))
     {
-      // Print corrupted KML file for debug and restore purposes.
       std::string kmlText;
       reader.ReadAsString(kmlText);
+
+      // Some tools write Latin-1 text under a UTF-8 declaration: retry with such bytes converted.
+      std::string fixed;
+      if (FixInvalidUtf8(kmlText, fixed))
+      {
+        m_fileData = {};
+        MemReader memReader(fixed);
+        NonOwningReaderSource fixedSrc(memReader);
+        KmlParser fixedParser(m_fileData);
+        if (ParseXML(fixedSrc, fixedParser, true))
+        {
+          Finish(fixedParser);
+          return;
+        }
+      }
+
+      // Print corrupted KML file for debug and restore purposes.
       if (!kmlText.empty() && kmlText[0] == '<')
         LOG(LWARNING, (kmlText));
       MYTHROW(DeserializeException, ("Could not parse KML."));
     }
 
+    Finish(parser);
+  }
+
+private:
+  static void Finish(KmlParser & parser)
+  {
     parser.ResolveAreaStyles();
     if (auto const count = parser.GetDroppedCompilationsCount(); count > 0)
       LOG(LWARNING, ("Ignored", count, "unsupported collections in a KML file"));
   }
 
-private:
   FileData & m_fileData;
 };
 }  // namespace kml

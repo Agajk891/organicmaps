@@ -47,6 +47,22 @@ double SignedRingArea(kml::AreaRing const & ring)
   return area / 2;
 }
 
+UNIT_TEST(Area_KmlLatin1Name)
+{
+  // "Hàng rào" with 'à' stored as a single Latin-1 byte under a UTF-8 declaration.
+  std::string const kml =
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?><kml xmlns=\"http://www.opengis.net/kml/2.2\"><Document>"
+      "<Placemark><name>H\xe0ng r\xe0o</name><Polygon><outerBoundaryIs><LinearRing><coordinates>"
+      "106.0,20.0,0 106.1,20.0,0 106.1,20.1,0 106.0,20.0,0"
+      "</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>";
+  auto const data = ReadKml(kml);
+  TEST_EQUAL(data.m_areasData.size(), 1, ());
+  TEST_EQUAL(kml::GetDefaultStr(data.m_areasData[0].m_name), "H\xc3\xa0ng r\xc3\xa0o", ());
+
+  std::string out;
+  TEST(!kml::FixInvalidUtf8("H\xc3\xa0ng", out), ());
+}
+
 UNIT_TEST(Area_NormalizeShellAndHoles)
 {
   auto const shell = Ring({{0, 0}, {10, 0}, {10, 0}, {10, 10}, {0, 10}, {0, 0}});
