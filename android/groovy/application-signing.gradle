@@ -40,7 +40,7 @@ android {
     }
 
     release {
-      signingConfig = signingConfigs.release
+      signingConfig = signingConfigs.debug
     }
 
     beta {
