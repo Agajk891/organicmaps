@@ -2,7 +2,7 @@ name: Build KML + VN2000 APK (release tag, debug-signed)
 on:
   workflow_dispatch:
   push:
-    branches: [ccr-95c66ce9-54fn9v]
+    branches: [ccr-95c66ce9-54fn9v, ccr-be309d7c-urnbsh]
 
 jobs:
   build:
@@ -418,7 +418,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: Agajk891/organicmaps
-          ref: ccr-95c66ce9-54fn9v
+          ref: ccr-be309d7c-urnbsh
           path: vn2000-src
           fetch-depth: 0
 
@@ -428,9 +428,9 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           # Move the checkout out of the workspace so git add -A does not stage it.
           mv vn2000-src "$RUNNER_TEMP/vn2000-src"
-          git fetch "$RUNNER_TEMP/vn2000-src" ccr-95c66ce9-54fn9v
+          git fetch "$RUNNER_TEMP/vn2000-src" ccr-be309d7c-urnbsh
           # Commits on the fork branch above its base (fork master 182d6b79).
-          commits=$(git -C "$RUNNER_TEMP/vn2000-src" rev-list --reverse 182d6b79..HEAD)
+          commits=$(git -C "$RUNNER_TEMP/vn2000-src" rev-list --reverse --topo-order --no-merges 182d6b79..HEAD)
           # The release patches edit the same files (e.g. the app name); commit them first so the
           # cherry-pick can run, and let the VN2000 commits win on conflicting lines.
           git add -A
@@ -472,7 +472,7 @@ jobs:
               'vn2000_province': 'Province or city',
               'vn2000_x': 'X (north, m)',
               'vn2000_y': 'Y (east, m)',
-              'vn2000_show': 'Show on map',
+              'vn2000_show': 'Hiển thị trên map',
               'bookmark_list_pin': 'Pin to top',
               'bookmark_list_unpin': 'Unpin',
               'bookmark_list_sort': 'Sort lists',
