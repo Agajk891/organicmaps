@@ -104,17 +104,17 @@
 /* 5.ROADS */
 /* 5.1 All roads */
 
-@trunk0: #FF7326;
-@trunk1: #FF7A26;
-@primary0:  #FF8726;
-@primary1: #FF9440;
-@primary2: #FFA14C;
-@secondary0: #FFB226;
-@secondary1: #FFBF52;
-@tertiary: #f7f7f7;
-@residential: #f2f2f2;
-@pedestrian: #f2f2f2;
-@footway: #f2f2f2;
+@trunk0: #FFD84D;
+@trunk1: #FFD84D;
+@primary0:  #FFD84D;
+@primary1: #FFD84D;
+@primary2: #FFD84D;
+@secondary0: #FFD84D;
+@secondary1: #FFD84D;
+@tertiary: #B8B8B8;
+@residential: #A8A8A8;
+@pedestrian: #A8A8A8;
+@footway: #A8A8A8;
 @cycleway: #5654FF;
 @construction: #BBBBAA;
 @track: #635730;
@@ -129,11 +129,11 @@
 
 /* 5.3 Tunnels */
 
-@trunk_tunnel: #FCA462;
+@trunk_tunnel: #E8C547;
 @trunk_tunnel_casing: #808080;
-@primary_tunnel: #FCA462;
+@primary_tunnel: #E8C547;
 @primary_tunnel_casing: #808080;
-@secondary_tunnel: #FFBF52;
+@secondary_tunnel: #E8C547;
 @secondary_tunnel_casing:  #808080;
 @tertiary_tunnel: #FFFFFF;
 @tertiary_tunnel_casing:  #808080;
