@@ -24,11 +24,10 @@ import java.util.Arrays;
 public class SearchVn2000Fragment extends Fragment
 {
   // VN-2000 coordinates are positive decimals.
+  private static final String DEFAULT_PROVINCE = "Hải Phòng";
   private static final String NUMBER_PATTERN = "\\d+(\\.\\d+)?";
 
   private EditText mName;
-  private static final String DEFAULT_PROVINCE = "Hải Phòng";
-
   private Spinner mProvince;
   private EditText mX;
   private EditText mY;
