@@ -343,6 +343,15 @@ JNIEXPORT void Java_app_organicmaps_sdk_search_SearchEngine_nativeShowResult(JNI
   g_framework->NativeFramework()->ShowSearchResult(g_results[index]);
 }
 
+JNIEXPORT void Java_app_organicmaps_sdk_search_SearchEngine_nativeSelectNamedResult(JNIEnv * env, jclass clazz,
+                                                                                    jint index, jstring name)
+{
+  if (index < 0 || index >= static_cast<jint>(g_results.GetCount()))
+    return;
+  g_framework->NativeFramework()->SelectSearchResult(g_results[index], true /* animation */,
+                                                     jni::ToNativeString(env, name));
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_search_SearchEngine_nativeSelectResult(JNIEnv * env, jclass clazz, jint index)
 {
   if (index < 0 || index >= static_cast<jint>(g_results.GetCount()))

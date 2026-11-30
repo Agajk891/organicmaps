@@ -528,7 +528,8 @@ private:
 public:
   // Stops location follow, opens the result's place page and centers the viewport
   // without cancelling searches or clearing their marks.
-  void SelectSearchResult(search::Result const & res, bool animation);
+  // A non-empty |customName| titles the place page of a coordinate result (the coordinates become the subtitle).
+  void SelectSearchResult(search::Result const & res, bool animation, std::string const & customName = {});
 
   // Highlights a public-transport route line on the map, using the current place page's feature
   // to locate the relation. The current place page (stop) remains open.

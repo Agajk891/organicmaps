@@ -103,6 +103,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   private TabAdapter mTabAdapter;
   // Set by showVn2000OnMap(): the first result of the next search is opened without a tap.
   private boolean mOpenFirstResult;
+  // Title for the pin opened by that auto-open; empty when the point has no name.
+  private String mOpenFirstResultName = "";
   private ViewPager mPager;
   private TabLayout mTabLayout;
   @Nullable
@@ -648,6 +650,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     Vn2000History.add(requireContext(), entry);
     mSearchViewModel.notifyHistoryChanged();
     mOpenFirstResult = true;
+    mOpenFirstResultName = entry.name;
     setQuery(entry.toQuery(), false);
   }
 
@@ -677,6 +680,11 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
 
   void showSingleResultOnMap(@NonNull SearchResult result, int resultIndex)
   {
+    showSingleResultOnMap(result, resultIndex, "");
+  }
+
+  private void showSingleResultOnMap(@NonNull SearchResult result, int resultIndex, @NonNull String pinName)
+  {
     final String query = getQuery();
     if (Config.isSearchHistoryEnabled())
     {
@@ -702,7 +710,10 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       return;
     }
 
-    SearchEngine.INSTANCE.selectResult(resultIndex);
+    if (pinName.isEmpty())
+      SearchEngine.INSTANCE.selectResult(resultIndex);
+    else
+      SearchEngine.INSTANCE.selectResult(resultIndex, pinName);
   }
 
   private void onSearchEnd()
@@ -795,7 +806,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     if (mOpenFirstResult && results.length > 0)
     {
       mOpenFirstResult = false;
-      showSingleResultOnMap(results[0], 0);
+      showSingleResultOnMap(results[0], 0, mOpenFirstResultName);
+      mOpenFirstResultName = "";
     }
   }
 
