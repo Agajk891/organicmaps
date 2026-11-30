@@ -1616,7 +1616,7 @@ search::DisplayedCategories const & Framework::GetDisplayedCategories()
   return *m_displayedCategories;
 }
 
-void Framework::SelectSearchResult(search::Result const & result, bool animation)
+void Framework::SelectSearchResult(search::Result const & result, bool animation, std::string const & customName)
 {
   using namespace search;
   place_page::BuildInfo info;
@@ -1657,6 +1657,8 @@ void Framework::SelectSearchResult(search::Result const & result, bool animation
 
   if (result.GetResultType() == Result::Type::Postcode)
     m_currentPlacePageInfo->SetCustomNames(result.GetString(), m_stringsBundle.GetString("postal_code"));
+  else if (result.GetResultType() == Result::Type::LatLon && !customName.empty())
+    m_currentPlacePageInfo->SetCustomNameWithCoordinates(info.m_mercator, customName);
 
   if (m_drapeEngine)
   {

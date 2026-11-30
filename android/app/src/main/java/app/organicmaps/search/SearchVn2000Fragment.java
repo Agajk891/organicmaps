@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import app.organicmaps.R;
 import app.organicmaps.sdk.util.StringUtils;
+import java.util.Arrays;
 
 /**
  * VN2000 tab of the search sheet: a province or city and an X/Y pair in VN-2000 metres.
@@ -26,6 +27,8 @@ public class SearchVn2000Fragment extends Fragment
   private static final String NUMBER_PATTERN = "\\d+(\\.\\d+)?";
 
   private EditText mName;
+  private static final String DEFAULT_PROVINCE = "Hải Phòng";
+
   private Spinner mProvince;
   private EditText mX;
   private EditText mY;
@@ -52,6 +55,7 @@ public class SearchVn2000Fragment extends Fragment
     final String[] provinces = view.getResources().getStringArray(R.array.vn2000_provinces);
     mProvince.setAdapter(
         new ArrayAdapter<>(view.getContext(), android.R.layout.simple_spinner_dropdown_item, provinces));
+    mProvince.setSelection(Math.max(0, Arrays.asList(provinces).indexOf(DEFAULT_PROVINCE)));
 
     final StringUtils.SimpleTextWatcher watcher = new StringUtils.SimpleTextWatcher() {
       @Override

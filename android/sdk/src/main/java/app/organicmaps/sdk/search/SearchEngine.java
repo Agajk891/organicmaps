@@ -292,6 +292,15 @@ public enum SearchEngine implements SearchListener, MapSearchListener,
   }
 
   /**
+   * Like {@link #selectResult(int)}, but a non-empty name titles the place page of a coordinate result.
+   */
+  @MainThread
+  public void selectResult(int index, @NonNull String name)
+  {
+    nativeSelectNamedResult(index, name);
+  }
+
+  /**
    * Fits the viewport to the last search results according to the native search viewport policy.
    */
   @MainThread
@@ -353,6 +362,8 @@ public enum SearchEngine implements SearchListener, MapSearchListener,
   private static native void nativeShowResult(int index);
 
   private static native void nativeSelectResult(int index);
+
+  private static native void nativeSelectNamedResult(int index, String name);
 
   private static native void nativeUpdateViewportWithLastResults();
 
